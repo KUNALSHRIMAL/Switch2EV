@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Switch2EV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#16201d',
+                        leaf: '#18a058',
+                        mint: '#e8f8ef',
+                        cream: '#f7f4ed',
+                        clay: '#b77955'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, #18a058 var(--range-progress, 0%), #d8ddd8 var(--range-progress, 0%));
+            border-radius: 999px;
+            height: 12px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 7px solid #18a058;
+            box-shadow: 0 8px 18px rgba(24, 160, 88, 0.28);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 7px solid #18a058;
+            box-shadow: 0 8px 18px rgba(24, 160, 88, 0.28);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-cream text-ink">
+    <main class="mx-auto min-h-screen w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <section class="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+            <div class="rounded-3xl bg-white p-5 shadow-xl shadow-black/5 sm:p-7 lg:p-8">
+                <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-clay">Switch2EV</p>
+                        <h1 class="mt-2 max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">
+                            Compare petrol cost, EV cost, and your payback period.
+                        </h1>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <a
+                            href="emi.html"
+                            class="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-white transition hover:bg-leaf"
+                        >
+                            Calculate EMI
+                        </a>
+                        <button
+                            id="resetButton"
+                            type="button"
+                            class="h-11 rounded-full border border-neutral-300 px-5 text-sm font-semibold transition hover:border-leaf hover:text-leaf"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-7 rounded-2xl bg-mint p-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <label for="dailyUsage" class="font-semibold">Daily usage</label>
+                        <output id="dailyUsageValue" class="rounded-full bg-leaf px-4 py-2 text-sm font-bold text-white">15 km</output>
+                    </div>
+                    <input id="dailyUsage" type="range" min="15" max="150" value="15" class="mt-5 w-full">
+                    <div class="mt-3 flex justify-between text-sm text-neutral-600">
+                        <span>15 km</span>
+                        <span>150 km</span>
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="field-group">
+                        <label for="petrolMileage" class="mb-2 block text-sm font-semibold">Petrol vehicle mileage</label>
+                        <div class="relative">
+                            <input id="petrolMileage" data-default="45" type="number" min="1" value="45" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">km/l</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="petrolCost" class="mb-2 block text-sm font-semibold">Petrol cost</label>
+                        <div class="relative">
+                            <input id="petrolCost" data-default="105" type="number" min="1" value="105" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;/l</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="electricityCost" class="mb-2 block text-sm font-semibold">Electricity cost per unit</label>
+                        <div class="relative">
+                            <input id="electricityCost" data-default="8" type="number" min="1" value="8" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;/unit</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="evMileage" class="mb-2 block text-sm font-semibold">EV mileage per unit</label>
+                        <div class="relative">
+                            <input id="evMileage" data-default="35" type="number" min="1" value="35" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">km/unit</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="petrolVehiclePrice" class="mb-2 block text-sm font-semibold">Petrol vehicle price</label>
+                        <div class="relative">
+                            <input id="petrolVehiclePrice" data-default="95000" type="number" min="1" value="95000" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="evVehiclePrice" class="mb-2 block text-sm font-semibold">EV vehicle price</label>
+                        <div class="relative">
+                            <input id="evVehiclePrice" data-default="145000" type="number" min="1" value="145000" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="unit pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-5">
+                <section class="rounded-3xl bg-ink p-5 text-white shadow-xl shadow-black/10 sm:p-7 lg:p-8">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <p class="text-sm text-white/65">Monthly petrol cost</p>
+                            <strong id="monthlyPetrolCost" data-value="0" class="mt-2 block text-2xl">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <p class="text-sm text-white/65">Monthly electricity cost</p>
+                            <strong id="monthlyElectricityCost" data-value="0" class="mt-2 block text-2xl">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-mint p-4 text-ink">
+                            <p class="text-sm text-neutral-600">Monthly savings</p>
+                            <strong id="monthlySavings" data-value="0" class="mt-2 block text-3xl text-leaf">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white p-4 text-ink">
+                            <p class="text-sm text-neutral-600">Annual savings</p>
+                            <strong id="annualSavings" data-value="0" class="mt-2 block text-3xl text-leaf">&#8377; 0</strong>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 rounded-2xl border border-white/15 p-5">
+                        <p class="text-sm text-white/65">Payback period</p>
+                        <h2 id="paybackPeriod" class="mt-2 text-2xl font-bold">Calculating...</h2>
+                        <p id="paybackNote" class="mt-2 text-sm leading-6 text-white/70"></p>
+                    </div>
+                </section>
+
+                <section class="rounded-3xl bg-white p-5 shadow-xl shadow-black/5 sm:p-7">
+                    <div class="mb-5 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-clay">Savings chart</p>
+                            <h2 class="mt-1 text-xl font-bold">Month by month</h2>
+                        </div>
+                        <span class="rounded-full bg-mint px-3 py-1 text-sm font-semibold text-leaf">12 months</span>
+                    </div>
+                    <div id="savingsChart" class="flex h-56 items-end gap-2 rounded-2xl bg-neutral-50 p-4"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const storageKey = 'ev-saving-calculator-values';
+        const fields = [
+            'dailyUsage',
+            'petrolMileage',
+            'petrolCost',
+            'electricityCost',
+            'evMileage',
+            'petrolVehiclePrice',
+            'evVehiclePrice'
+        ];
+
+        const inputs = Object.fromEntries(fields.map((id) => [id, document.getElementById(id)]));
+        const dailyUsageValue = document.getElementById('dailyUsageValue');
+        const resetButton = document.getElementById('resetButton');
+        const savingsChart = document.getElementById('savingsChart');
+        const paybackPeriod = document.getElementById('paybackPeriod');
+        const paybackNote = document.getElementById('paybackNote');
+        const outputIds = ['monthlyPetrolCost', 'monthlyElectricityCost', 'monthlySavings', 'annualSavings'];
+        const outputs = Object.fromEntries(outputIds.map((id) => [id, document.getElementById(id)]));
+
+        const money = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 0
+        });
+
+        function loadValues() {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            fields.forEach((id) => {
+                if (saved[id]) {
+                    inputs[id].value = saved[id];
+                }
+            });
+        }
+
+        function saveValues() {
+            const values = {};
+            fields.forEach((id) => {
+                values[id] = inputs[id].value;
+            });
+            localStorage.setItem(storageKey, JSON.stringify(values));
+        }
+
+        function getNumber(input) {
+            return Number(input.value);
+        }
+
+        function validateInput(input) {
+            const group = input.closest('.field-group');
+            if (!group) return true;
+
+            const message = group.querySelector('.error-message');
+            const value = getNumber(input);
+            const isValid = Number.isFinite(value) && value > 0;
+
+            input.classList.toggle('border-red-500', !isValid);
+            input.classList.toggle('focus:ring-red-100', !isValid);
+            message.textContent = isValid ? '' : 'Please enter a number greater than 0.';
+            return isValid;
+        }
+
+        function validateAll() {
+            const results = fields.map((id) => id === 'dailyUsage' || validateInput(inputs[id]));
+            return results.every(Boolean);
+        }
+
+        function animateMoney(element, nextValue) {
+            const startValue = Number(element.dataset.value || 0);
+            const duration = 450;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = startValue + (nextValue - startValue) * eased;
+
+                element.textContent = money.format(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    element.dataset.value = String(nextValue);
+                    element.textContent = money.format(nextValue);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function updateSlider() {
+            const input = inputs.dailyUsage;
+            const percent = ((input.value - input.min) / (input.max - input.min)) * 100;
+            input.style.setProperty('--range-progress', `${percent}%`);
+            dailyUsageValue.textContent = `${input.value} km`;
+        }
+
+        function renderChart(monthlySavings) {
+            savingsChart.innerHTML = '';
+            const yearlyTotal = Math.max(monthlySavings * 12, 1);
+
+            for (let month = 1; month <= 12; month++) {
+                const value = monthlySavings * month;
+                const height = Math.max((value / yearlyTotal) * 100, 6);
+                const bar = document.createElement('div');
+                bar.className = 'group relative flex flex-1 items-end justify-center rounded-t-xl bg-leaf/20 transition hover:bg-leaf/35';
+                bar.style.height = `${height}%`;
+                bar.innerHTML = `
+                    <div class="absolute -top-10 hidden rounded-lg bg-ink px-2 py-1 text-xs font-semibold text-white group-hover:block">
+                        ${money.format(value)}
+                    </div>
+                    <span class="mb-1 text-[10px] font-bold text-leaf">${month}</span>
+                `;
+                savingsChart.appendChild(bar);
+            }
+        }
+
+        function calculate() {
+            updateSlider();
+            const isValid = validateAll();
+
+            if (!isValid) {
+                paybackPeriod.textContent = 'Fix inputs to calculate';
+                paybackNote.textContent = 'All fields must have a positive number.';
+                renderChart(0);
+                return;
+            }
+
+            const dailyKm = getNumber(inputs.dailyUsage);
+            const monthlyKm = dailyKm * 30;
+            const petrolMonthly = (monthlyKm / getNumber(inputs.petrolMileage)) * getNumber(inputs.petrolCost);
+            const electricityMonthly = (monthlyKm / getNumber(inputs.evMileage)) * getNumber(inputs.electricityCost);
+            const savingsMonthly = Math.max(petrolMonthly - electricityMonthly, 0);
+            const savingsAnnual = savingsMonthly * 12;
+            const extraEvCost = getNumber(inputs.evVehiclePrice) - getNumber(inputs.petrolVehiclePrice);
+            const paybackMonths = extraEvCost > 0 && savingsMonthly > 0 ? Math.ceil(extraEvCost / savingsMonthly) : 0;
+
+            animateMoney(outputs.monthlyPetrolCost, petrolMonthly);
+            animateMoney(outputs.monthlyElectricityCost, electricityMonthly);
+            animateMoney(outputs.monthlySavings, savingsMonthly);
+            animateMoney(outputs.annualSavings, savingsAnnual);
+
+            if (extraEvCost <= 0) {
+                paybackPeriod.textContent = 'EV is already cheaper';
+                paybackNote.textContent = 'The EV price is not higher than the petrol vehicle price.';
+            } else if (savingsMonthly <= 0) {
+                paybackPeriod.textContent = 'No payback yet';
+                paybackNote.textContent = 'Monthly EV running cost is not lower with these values.';
+            } else {
+                paybackPeriod.textContent = `You recover extra EV cost in ${paybackMonths} months`;
+                paybackNote.textContent = `Extra EV cost is ${money.format(extraEvCost)}, recovered using monthly savings of ${money.format(savingsMonthly)}.`;
+            }
+
+            renderChart(savingsMonthly);
+            saveValues();
+        }
+
+        function resetCalculator() {
+            fields.forEach((id) => {
+                const input = inputs[id];
+                input.value = input.dataset.default || input.defaultValue;
+            });
+            localStorage.removeItem(storageKey);
+            calculate();
+        }
+
+        loadValues();
+        fields.forEach((id) => {
+            inputs[id].addEventListener('input', calculate);
+        });
+        resetButton.addEventListener('click', resetCalculator);
+        calculate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Switch2EV EMI Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#16201d',
+                        leaf: '#18a058',
+                        mint: '#e8f8ef',
+                        cream: '#f7f4ed',
+                        clay: '#b77955',
+                        amberSoft: '#fff5dd'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen bg-cream text-ink">
+    <main class="mx-auto min-h-screen w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <section class="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+            <div class="rounded-3xl bg-white p-5 shadow-xl shadow-black/5 sm:p-7 lg:p-8">
+                <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-clay">Switch2EV loan calculator</p>
+                        <h1 class="mt-2 text-3xl font-bold leading-tight sm:text-4xl">Calculate your EV EMI.</h1>
+                    </div>
+                    <a href="index.html" class="inline-flex h-11 items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-semibold transition hover:border-leaf hover:text-leaf">
+                        Back
+                    </a>
+                </div>
+
+                <div class="grid gap-4">
+                    <div class="field-group">
+                        <label for="loanAmount" class="mb-2 block text-sm font-semibold">Loan amount</label>
+                        <div class="relative">
+                            <input id="loanAmount" data-default="145000" type="number" min="1" value="145000" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="downPayment" class="mb-2 block text-sm font-semibold">Down payment</label>
+                        <div class="relative">
+                            <input id="downPayment" data-default="25000" type="number" min="0" value="25000" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">&#8377;</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="interestRate" class="mb-2 block text-sm font-semibold">Rate of interest</label>
+                        <div class="relative">
+                            <input id="interestRate" data-default="10" type="number" min="0" step="0.1" value="10" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">% yearly</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="loanTerm" class="mb-2 block text-sm font-semibold">Term in months</label>
+                        <div class="relative">
+                            <input id="loanTerm" data-default="36" type="number" min="1" value="36" class="input-field h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 pr-20 text-base outline-none transition focus:border-leaf focus:ring-4 focus:ring-leaf/15">
+                            <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-neutral-500">months</span>
+                        </div>
+                        <p class="error-message mt-1 min-h-5 text-xs font-medium text-red-600"></p>
+                    </div>
+                </div>
+
+                <button id="resetButton" type="button" class="mt-5 h-12 w-full rounded-2xl bg-ink px-5 text-sm font-semibold text-white transition hover:bg-leaf">
+                    Reset EMI values
+                </button>
+            </div>
+
+            <div class="grid gap-5">
+                <section class="rounded-3xl bg-ink p-5 text-white shadow-xl shadow-black/10 sm:p-7 lg:p-8">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl bg-mint p-4 text-ink sm:col-span-2">
+                            <p class="text-sm text-neutral-600">Monthly EMI</p>
+                            <strong id="monthlyEmi" data-value="0" class="mt-2 block text-4xl text-leaf">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <p class="text-sm text-white/65">Financed amount</p>
+                            <strong id="principalAmount" data-value="0" class="mt-2 block text-2xl">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <p class="text-sm text-white/65">Total interest</p>
+                            <strong id="totalInterest" data-value="0" class="mt-2 block text-2xl">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <p class="text-sm text-white/65">Total payment</p>
+                            <strong id="totalPayment" data-value="0" class="mt-2 block text-2xl">&#8377; 0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-amberSoft p-4 text-ink">
+                            <p class="text-sm text-neutral-600">Upfront payment</p>
+                            <strong id="upfrontPayment" data-value="0" class="mt-2 block text-2xl text-clay">&#8377; 0</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-3xl bg-white p-5 shadow-xl shadow-black/5 sm:p-7">
+                    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-clay">Live schedule</p>
+                            <h2 class="mt-1 text-xl font-bold">Month by month EMI breakup</h2>
+                        </div>
+                        <p id="scheduleNote" class="text-sm text-neutral-500"></p>
+                    </div>
+
+                    <div id="breakupList" class="grid max-h-[520px] gap-3 overflow-auto pr-1"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const storageKey = 'ev-emi-calculator-values';
+        const fieldIds = ['loanAmount', 'downPayment', 'interestRate', 'loanTerm'];
+        const inputs = Object.fromEntries(fieldIds.map((id) => [id, document.getElementById(id)]));
+        const resetButton = document.getElementById('resetButton');
+        const breakupList = document.getElementById('breakupList');
+        const scheduleNote = document.getElementById('scheduleNote');
+        const outputIds = ['monthlyEmi', 'principalAmount', 'totalInterest', 'totalPayment', 'upfrontPayment'];
+        const outputs = Object.fromEntries(outputIds.map((id) => [id, document.getElementById(id)]));
+
+        const money = new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            maximumFractionDigits: 0
+        });
+
+        function loadValues() {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            fieldIds.forEach((id) => {
+                if (saved[id] !== undefined) {
+                    inputs[id].value = saved[id];
+                }
+            });
+        }
+
+        function saveValues() {
+            const values = {};
+            fieldIds.forEach((id) => {
+                values[id] = inputs[id].value;
+            });
+            localStorage.setItem(storageKey, JSON.stringify(values));
+        }
+
+        function numberValue(input) {
+            return Number(input.value);
+        }
+
+        function validateInput(input) {
+            const value = numberValue(input);
+            const group = input.closest('.field-group');
+            const message = group.querySelector('.error-message');
+            let isValid = Number.isFinite(value);
+
+            if (input.id === 'downPayment' || input.id === 'interestRate') {
+                isValid = isValid && value >= 0;
+            } else {
+                isValid = isValid && value > 0;
+            }
+
+            if (input.id === 'downPayment') {
+                isValid = isValid && value < numberValue(inputs.loanAmount);
+            }
+
+            input.classList.toggle('border-red-500', !isValid);
+            message.textContent = isValid
+                ? ''
+                : input.id === 'downPayment'
+                    ? 'Enter 0 or more, but less than loan amount.'
+                    : 'Please enter a valid number.';
+
+            return isValid;
+        }
+
+        function validateAll() {
+            return fieldIds.map((id) => validateInput(inputs[id])).every(Boolean);
+        }
+
+        function animateMoney(element, nextValue) {
+            const startValue = Number(element.dataset.value || 0);
+            const duration = 420;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = startValue + (nextValue - startValue) * eased;
+                element.textContent = money.format(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    element.dataset.value = String(nextValue);
+                    element.textContent = money.format(nextValue);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function calculateEmi(principal, annualRate, months) {
+            const monthlyRate = annualRate / 12 / 100;
+
+            if (monthlyRate === 0) {
+                return principal / months;
+            }
+
+            return principal * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+        }
+
+        function buildSchedule(principal, annualRate, months, emi) {
+            const monthlyRate = annualRate / 12 / 100;
+            let balance = principal;
+            const rows = [];
+
+            for (let month = 1; month <= months; month++) {
+                const interest = monthlyRate === 0 ? 0 : balance * monthlyRate;
+                const principalPaid = month === months ? balance : Math.min(emi - interest, balance);
+                balance = Math.max(balance - principalPaid, 0);
+
+                rows.push({
+                    month,
+                    emi: month === months ? principalPaid + interest : emi,
+                    principalPaid,
+                    interest,
+                    balance
+                });
+            }
+
+            return rows;
+        }
+
+        function renderSchedule(rows, principal) {
+            breakupList.innerHTML = '';
+            scheduleNote.textContent = `${rows.length} monthly rows`;
+
+            rows.forEach((row) => {
+                const principalPercent = row.emi > 0 ? Math.min(Math.max((row.principalPaid / row.emi) * 100, 0), 100) : 0;
+                const interestPercent = Math.max(100 - principalPercent, 0);
+                const item = document.createElement('article');
+                item.className = 'rounded-2xl border border-neutral-200 p-4';
+                item.innerHTML = `
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                            <h3 class="font-bold">Month ${row.month}</h3>
+                            <p class="text-sm text-neutral-500">Balance left: ${money.format(row.balance)}</p>
+                        </div>
+                        <strong class="text-lg text-leaf">${money.format(row.emi)}</strong>
+                    </div>
+                    <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-neutral-100">
+                        <div class="h-full bg-leaf" style="width: ${principalPercent}%"></div>
+                        <div class="h-full bg-clay" style="width: ${interestPercent}%"></div>
+                    </div>
+                    <div class="mt-3 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
+                        <span>Principal: <b class="text-ink">${money.format(row.principalPaid)}</b></span>
+                        <span>Interest: <b class="text-ink">${money.format(row.interest)}</b></span>
+                    </div>
+                `;
+                breakupList.appendChild(item);
+            });
+        }
+
+        function calculate() {
+            if (!validateAll()) {
+                breakupList.innerHTML = '<p class="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">Fix the fields above to see EMI breakup.</p>';
+                scheduleNote.textContent = '';
+                return;
+            }
+
+            const loanAmount = numberValue(inputs.loanAmount);
+            const downPayment = numberValue(inputs.downPayment);
+            const interestRate = numberValue(inputs.interestRate);
+            const months = Math.round(numberValue(inputs.loanTerm));
+            const principal = loanAmount - downPayment;
+            const emi = calculateEmi(principal, interestRate, months);
+            const totalPayment = emi * months;
+            const totalInterest = totalPayment - principal;
+            const schedule = buildSchedule(principal, interestRate, months, emi);
+
+            animateMoney(outputs.monthlyEmi, emi);
+            animateMoney(outputs.principalAmount, principal);
+            animateMoney(outputs.totalInterest, totalInterest);
+            animateMoney(outputs.totalPayment, totalPayment);
+            animateMoney(outputs.upfrontPayment, downPayment);
+            renderSchedule(schedule, principal);
+            saveValues();
+        }
+
+        function resetCalculator() {
+            fieldIds.forEach((id) => {
+                inputs[id].value = inputs[id].dataset.default || inputs[id].defaultValue;
+            });
+            localStorage.removeItem(storageKey);
+            calculate();
+        }
+
+        loadValues();
+        fieldIds.forEach((id) => {
+            inputs[id].addEventListener('input', calculate);
+        });
+        resetButton.addEventListener('click', resetCalculator);
+        calculate();
+    </script>
+</body>
+</html>
